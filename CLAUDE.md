@@ -11,7 +11,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run dev` — start the dev server (http://localhost:3000)
 - `npm run build` / `npm start` — production build and serve
 - `npm run lint` — ESLint (flat config, `eslint-config-next` core-web-vitals + typescript)
+
+### Docs
 - /docs/ui.md
+- /docs/data-fetching.md
 
 No test framework is configured.
 

@@ -1,12 +1,17 @@
-"use client";
-
-import { useState } from "react";
-import { format } from "date-fns";
-import { CalendarIcon, DumbbellIcon } from "lucide-react";
+import Link from "next/link";
+import {
+  addDays,
+  differenceInMinutes,
+  format,
+  isValid,
+  parse,
+  startOfDay,
+  subDays,
+} from "date-fns";
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, DumbbellIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
 import {
   Card,
   CardContent,
@@ -14,48 +19,57 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { getWorkoutsForDay } from "@/data/workouts";
 
-// Placeholder data for UI only. Replace with real data fetching later.
-const workouts = [
-  { id: 1, name: "Upper Body Push", exercises: 5, duration: "55 min", status: "Completed" },
-  { id: 2, name: "Evening Run", exercises: 1, duration: "32 min", status: "Completed" },
-  { id: 3, name: "Mobility", exercises: 4, duration: "15 min", status: "In progress" },
-];
+const DATE_PARAM_FORMAT = "yyyy-MM-dd";
 
-export default function DashboardPage() {
-  const [date, setDate] = useState<Date>(new Date());
-  const [open, setOpen] = useState(false);
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ date?: string }>;
+}) {
+  const { date: dateParam } = await searchParams;
+  const parsed = dateParam
+    ? parse(dateParam, DATE_PARAM_FORMAT, new Date())
+    : null;
+  const date = startOfDay(parsed && isValid(parsed) ? parsed : new Date());
+
+  const workouts = await getWorkoutsForDay(date, addDays(date, 1));
+
+  const prevHref = `/dashboard?date=${format(subDays(date, 1), DATE_PARAM_FORMAT)}`;
+  const nextHref = `/dashboard?date=${format(addDays(date, 1), DATE_PARAM_FORMAT)}`;
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger
-            render={
-              <Button variant="outline" className="w-full justify-start sm:w-56" />
-            }
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="icon"
+            nativeButton={false}
+            render={<Link href={prevHref} aria-label="Previous day" />}
+          >
+            <ChevronLeftIcon />
+          </Button>
+          <Button
+            variant="outline"
+            className="w-44 justify-start"
+            nativeButton={false}
+            render={<Link href="/dashboard" />}
           >
             <CalendarIcon />
             {format(date, "do MMM yyyy")}
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="end">
-            <Calendar
-              mode="single"
-              selected={date}
-              defaultMonth={date}
-              onSelect={(d) => {
-                if (d) setDate(d);
-                setOpen(false);
-              }}
-            />
-          </PopoverContent>
-        </Popover>
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            nativeButton={false}
+            render={<Link href={nextHref} aria-label="Next day" />}
+          >
+            <ChevronRightIcon />
+          </Button>
+        </div>
       </div>
 
       <Card>
@@ -66,6 +80,11 @@ export default function DashboardPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
+          {workouts.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              No workouts logged on this date.
+            </p>
+          )}
           {workouts.map((w) => (
             <div
               key={w.id}
@@ -74,14 +93,17 @@ export default function DashboardPage() {
               <div className="flex items-center gap-3">
                 <DumbbellIcon className="size-5 text-muted-foreground" />
                 <div>
-                  <p className="font-medium">{w.name}</p>
+                  <p className="font-medium">{w.name ?? "Untitled workout"}</p>
                   <p className="text-sm text-muted-foreground">
-                    {w.exercises} {w.exercises === 1 ? "exercise" : "exercises"} · {w.duration}
+                    {w.exerciseCount}{" "}
+                    {w.exerciseCount === 1 ? "exercise" : "exercises"}
+                    {w.completedAt &&
+                      ` · ${differenceInMinutes(w.completedAt, w.startedAt)} min`}
                   </p>
                 </div>
               </div>
-              <Badge variant={w.status === "Completed" ? "default" : "secondary"}>
-                {w.status}
+              <Badge variant={w.completedAt ? "default" : "secondary"}>
+                {w.completedAt ? "Completed" : "In progress"}
               </Badge>
             </div>
           ))}
