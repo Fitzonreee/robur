@@ -8,7 +8,12 @@ import {
   startOfDay,
   subDays,
 } from "date-fns";
-import { ChevronLeftIcon, ChevronRightIcon, DumbbellIcon } from "lucide-react";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  DumbbellIcon,
+  PlusIcon,
+} from "lucide-react";
 
 import { DatePicker } from "@/components/date-picker";
 import { Badge } from "@/components/ui/badge";
@@ -66,11 +71,20 @@ export default async function DashboardPage({
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Workouts</CardTitle>
-          <CardDescription>
-            Logged on {format(date, "do MMM yyyy")}
-          </CardDescription>
+        <CardHeader className="flex flex-row items-start justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <CardTitle>Workouts</CardTitle>
+            <CardDescription>
+              Logged on {format(date, "do MMM yyyy")}
+            </CardDescription>
+          </div>
+          <Button
+            nativeButton={false}
+            render={<Link href="/dashboard/workout/new" />}
+          >
+            <PlusIcon />
+            New workout
+          </Button>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           {workouts.length === 0 && (

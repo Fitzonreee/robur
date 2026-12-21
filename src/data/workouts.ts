@@ -34,3 +34,16 @@ export async function getWorkoutsForDay(dayStart: Date, dayEnd: Date) {
     .groupBy(workouts.id)
     .orderBy(asc(workouts.startedAt));
 }
+
+export async function createWorkout(values: {
+  name: string | null;
+  startedAt: Date;
+}) {
+  const userId = await requireUserId();
+
+  const [workout] = await db
+    .insert(workouts)
+    .values({ ...values, userId })
+    .returning();
+  return workout;
+}
