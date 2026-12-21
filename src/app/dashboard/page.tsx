@@ -93,9 +93,10 @@ export default async function DashboardPage({
             </p>
           )}
           {workouts.map((w) => (
-            <div
+            <Link
               key={w.id}
-              className="flex items-center justify-between gap-4 rounded-lg border p-4"
+              href={`/dashboard/workout/${w.id}`}
+              className="flex items-center justify-between gap-4 rounded-lg border p-4 transition-colors hover:bg-muted"
             >
               <div className="flex items-center gap-3">
                 <DumbbellIcon className="size-5 text-muted-foreground" />
@@ -112,7 +113,7 @@ export default async function DashboardPage({
               <Badge variant={w.completedAt ? "default" : "secondary"}>
                 {w.completedAt ? "Completed" : "In progress"}
               </Badge>
-            </div>
+            </Link>
           ))}
         </CardContent>
       </Card>

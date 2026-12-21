@@ -3,9 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { format } from "date-fns";
+import { format, set } from "date-fns";
+import { CalendarIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
 import {
   Card,
   CardContent,
@@ -16,16 +18,22 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 import { createWorkoutAction } from "./actions";
 
-const DATETIME_LOCAL_FORMAT = "yyyy-MM-dd'T'HH:mm";
+const TIME_FORMAT = "HH:mm";
 
 export default function NewWorkoutPage() {
   const router = useRouter();
   const [name, setName] = useState("");
-  const [startedAt, setStartedAt] = useState(() =>
-    format(new Date(), DATETIME_LOCAL_FORMAT),
+  const [startDate, setStartDate] = useState<Date>(() => new Date());
+  const [startTime, setStartTime] = useState(() =>
+    format(new Date(), TIME_FORMAT),
   );
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -35,12 +43,18 @@ export default function NewWorkoutPage() {
     setError(null);
     setSubmitting(true);
 
-    const start = new Date(startedAt);
-    if (Number.isNaN(start.getTime())) {
-      setError("Start time is invalid");
+    if (!startTime) {
+      setError("Start time is required");
       setSubmitting(false);
       return;
     }
+    const [hours, minutes] = startTime.split(":").map(Number);
+    const start = set(startDate, {
+      hours,
+      minutes,
+      seconds: 0,
+      milliseconds: 0,
+    });
 
     try {
       const result = await createWorkoutAction({ name, startedAt: start });
@@ -79,14 +93,42 @@ export default function NewWorkoutPage() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="startedAt">Started at</Label>
-              <Input
-                id="startedAt"
-                type="datetime-local"
-                value={startedAt}
-                onChange={(e) => setStartedAt(e.target.value)}
-                required
-              />
+              <Label htmlFor="startDate">Started at</Label>
+              <div className="flex gap-2">
+                <Popover>
+                  <PopoverTrigger
+                    render={
+                      <Button
+                        id="startDate"
+                        type="button"
+                        variant="outline"
+                        className="w-44 justify-start"
+                      >
+                        <CalendarIcon />
+                        {format(startDate, "do MMM yyyy")}
+                      </Button>
+                    }
+                  />
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={startDate}
+                      defaultMonth={startDate}
+                      onSelect={(selected) => {
+                        if (selected) setStartDate(selected);
+                      }}
+                    />
+                  </PopoverContent>
+                </Popover>
+                <Input
+                  aria-label="Started at time"
+                  type="time"
+                  className="w-32"
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                  required
+                />
+              </div>
             </div>
             {error && (
               <p role="alert" className="text-sm text-destructive">

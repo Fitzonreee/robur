@@ -27,7 +27,7 @@ Mutations MUST NOT be done via:
 - Server actions MUST live in a file named **`actions.ts`**, colocated with the route or feature that uses them (e.g. `src/app/dashboard/actions.ts`, `src/app/dashboard/workout/[workoutId]/actions.ts`).
 - Each `actions.ts` starts with the `"use server"` directive.
 - Do NOT define server actions inline in components or in files with any other name.
-- An action's job is: validate input, call a `/data` helper, then revalidate or redirect. Keep database logic out of `actions.ts`.
+- An action's job is: validate input, call a `/data` helper, then revalidate. Never redirect (see section 7). Keep database logic out of `actions.ts`.
 
 ## 4. Action parameters MUST be typed, and MUST NOT be `FormData`
 
@@ -50,7 +50,29 @@ Mutations MUST NOT be done via:
 
 - Actions return a small serializable result, e.g. `{ success: true }` or `{ success: false, error: string }`. Return validation failures instead of throwing so the client can show them.
 - Unauthenticated users: throw (or redirect). Never fall back to unscoped data.
-- After a successful mutation, call `revalidatePath` (from `next/cache`) for the affected route, or `redirect` where navigation is wanted.
+- After a successful mutation, call `revalidatePath` (from `next/cache`) for the affected route. Do NOT call `redirect` (see section 7).
+
+## 7. NO `redirect()` in server actions
+
+**Server actions MUST NOT call `redirect()`** (from `next/navigation`), nor `permanentRedirect()`.
+
+- Redirects MUST be done client side, after the call to the server action resolves.
+- The action returns its result (e.g. `{ success: true }`). The client component checks it and navigates with `router.push` (from `useRouter` in `next/navigation`), and only on success.
+- Failures are returned as `{ success: false, error }`, not redirected, so the client can show the error and stay on the page.
+- Unauthenticated users are the one case handled in the action by throwing (section 6), not by redirecting. Route protection in `src/proxy.ts` handles the sign-in redirect.
+
+```tsx
+"use client";
+
+const router = useRouter();
+
+const result = await createWorkoutAction({ name, startedAt });
+if (!result.success) {
+  setError(result.error);
+  return;
+}
+router.push("/dashboard");
+```
 
 ## Example
 

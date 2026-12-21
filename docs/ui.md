@@ -15,7 +15,14 @@ These standards apply to all UI code throughout this project.
 - Do not hand-edit the generated files in `src/components/ui/` to add custom behaviour.
 - Icons come from `lucide-react`, the project's configured icon library.
 
-**Sole exception:** `src/components/date-picker.tsx` (`DatePicker`) is a client component that composes shadcn `Popover` and `Calendar` to navigate the dashboard by `?date=`. Server components cannot pass click handlers, so this needs client code. Do not add others without approval.
+**Exceptions** (do not add others without approval):
+
+- `src/components/date-picker.tsx` (`DatePicker`) is a client component that composes shadcn `Popover` and `Calendar` to navigate the dashboard by `?date=`. Server components cannot pass click handlers, so this needs client code.
+- `src/app/dashboard/workout/[workoutId]/edit-workout-form.tsx` (`EditWorkoutForm`) is a client component colocated with the edit workout page. The page must fetch on the server (`docs/data-fetching.md`) and the form needs client state, so the form lives in its own client file that receives the workout as props and calls the server action.
+
+## Date pickers
+
+Date inputs in forms MUST use the shadcn/ui date picker pattern: a `Popover` containing a `Calendar` (`mode="single"`), triggered by an outline `Button` with a `CalendarIcon` that shows the selected date formatted as `"do MMM yyyy"`. Do not use `<input type="date">` or `type="datetime-local"`. Where a time is also needed, pair the date picker with a shadcn `Input type="time"`.
 
 ## Date formatting
 
