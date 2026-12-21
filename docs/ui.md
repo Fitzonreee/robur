@@ -15,6 +15,8 @@ These standards apply to all UI code throughout this project.
 - Do not hand-edit the generated files in `src/components/ui/` to add custom behaviour.
 - Icons come from `lucide-react`, the project's configured icon library.
 
+**Sole exception:** `src/components/date-picker.tsx` (`DatePicker`) is a client component that composes shadcn `Popover` and `Calendar` to navigate the dashboard by `?date=`. Server components cannot pass click handlers, so this needs client code. Do not add others without approval.
+
 ## Date formatting
 
 All date formatting must use [date-fns](https://date-fns.org/). Do not use `toLocaleDateString`, `Intl.DateTimeFormat`, moment, dayjs, or manual string building.

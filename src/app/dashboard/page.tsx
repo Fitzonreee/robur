@@ -8,8 +8,9 @@ import {
   startOfDay,
   subDays,
 } from "date-fns";
-import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, DumbbellIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, DumbbellIcon } from "lucide-react";
 
+import { DatePicker } from "@/components/date-picker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -52,15 +53,7 @@ export default async function DashboardPage({
           >
             <ChevronLeftIcon />
           </Button>
-          <Button
-            variant="outline"
-            className="w-44 justify-start"
-            nativeButton={false}
-            render={<Link href="/dashboard" />}
-          >
-            <CalendarIcon />
-            {format(date, "do MMM yyyy")}
-          </Button>
+          <DatePicker date={date} />
           <Button
             variant="outline"
             size="icon"
