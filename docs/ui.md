@@ -19,6 +19,7 @@ These standards apply to all UI code throughout this project.
 
 - `src/components/date-picker.tsx` (`DatePicker`) is a client component that composes shadcn `Popover` and `Calendar` to navigate the dashboard by `?date=`. Server components cannot pass click handlers, so this needs client code.
 - `src/app/dashboard/workout/[workoutId]/edit-workout-form.tsx` (`EditWorkoutForm`) is a client component colocated with the edit workout page. The page must fetch on the server (`docs/data-fetching.md`) and the form needs client state, so the form lives in its own client file that receives the workout as props and calls the server action.
+- `workout-log.tsx` (`WorkoutLog`), `add-exercise.tsx` (`AddExercise`) and `set-row.tsx` (`SetRow`), colocated in `src/app/dashboard/workout/[workoutId]/`, are client components for logging exercises and sets. They need client state and call server actions.
 
 ## Date pickers
 
