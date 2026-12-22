@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
@@ -39,8 +40,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <header className="flex h-16 items-center justify-end gap-4 p-4">
             <Suspense>
               <Show when="signed-out">
-                <SignInButton mode="modal" />
-                <SignUpButton mode="modal" />
+                <SignInButton mode="modal">
+                  <Button variant="outline">Sign In</Button>
+                </SignInButton>
+                <SignUpButton mode="modal">
+                  <Button>Sign Up</Button>
+                </SignUpButton>
               </Show>
               <Show when="signed-in">
                 <UserButton />
